@@ -1,15 +1,15 @@
 "use client"
 
-import {Button} from "@/components/ui/button"
-
 import {
     ColumnDef,
+    ColumnFiltersState,
     flexRender,
     getCoreRowModel,
     useReactTable,
     getPaginationRowModel,
     SortingState,
-    getSortedRowModel
+    getSortedRowModel,
+    getFilteredRowModel
 } from "@tanstack/react-table"
 
 import {
@@ -21,7 +21,13 @@ import {
     TableRow,
 
 } from "@/components/ui/table"
+
 import React from "react";
+
+import {Button} from "@/components/ui/button"
+import {Input} from '@/components/ui/input'
+
+
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -36,6 +42,7 @@ export function DataTable<TData, TValue>({
                                          }: DataTableProps<TData, TValue>) {
 
     const [sorting, setSorting] = React.useState<SortingState>([])
+    const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
 
     const table = useReactTable({
         data,
@@ -44,16 +51,29 @@ export function DataTable<TData, TValue>({
         getPaginationRowModel: getPaginationRowModel(),
         onSortingChange: setSorting,
         getSortedRowModel: getSortedRowModel(),
+        onColumnFiltersChange: setColumnFilters,
+        getFilteredRowModel: getFilteredRowModel(),
         state: {
             sorting,
+            columnFilters
         },
 
     })
 
     return (
-        <div>
-            <div className="overflow-hidden mx-auto rounded-md border">
-                <Table className="w-full">
+        <div className="w-full">
+            <div className="flex items-center py-4">
+                <Input
+                    placeholder="Filter title..."
+                    value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
+                    onChange={(event) =>
+                        table.getColumn("title")?.setFilterValue(event.target.value)
+                    }
+                    className="max-w-sm"
+                />
+            </div>
+            <div className="mx-auto w-full overflow-hidden min-h-72 rounded-md border">
+                <Table className="w-full" >
                     <TableHeader>
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id}>
@@ -91,8 +111,8 @@ export function DataTable<TData, TValue>({
                                 </TableRow>
                             ))
                         ) : (
-                            <TableRow>
-                                <TableCell colSpan={columns.length} className="h-24 text-center">
+                                <TableRow>
+                                    <TableCell colSpan={columns.length} className="h-40 text-center align-middle">
                                     No results.
                                 </TableCell>
                             </TableRow>

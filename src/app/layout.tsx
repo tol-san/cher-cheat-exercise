@@ -35,7 +35,7 @@ export default function RootLayout({
         <body className="min-h-full flex flex-col">
         <StoreProvider>
             <Navbar/>
-            <main className=" max-w-7xl mx-auto">
+            <main className="w-full">
                 {children}
             </main>
         </StoreProvider>
